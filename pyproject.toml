@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aleph-kb"
+version = "0.1.0"
+description = "Zero-dependency personal knowledge base: markdown notes in, searchable CLI and static HTML site out."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Ale" }]
+keywords = ["knowledge-base", "notes", "markdown", "static-site", "cli"]
+
+[project.scripts]
+aleph-kb = "aleph_kb.cli:main"
+
+[tool.setuptools]
+packages = ["aleph_kb"]
