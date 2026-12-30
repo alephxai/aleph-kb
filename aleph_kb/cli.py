@@ -1,0 +1,71 @@
+"""Command line interface: aleph-kb init|add|list|search|tag|stats|export"""
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+from . import __version__
+from .core import KnowledgeBase
+from .export import export_html
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="aleph-kb", description=__doc__)
+    p.add_argument("--root", default=".", help="knowledge base directory (default: .)")
+    p.add_argument("--version", action="version", version=__version__)
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    sub.add_parser("init", help="create notes/ directory")
+
+    a = sub.add_parser("add", help="add a note")
+    a.add_argument("title")
+    a.add_argument("--body", default="", help="note body (markdown)")
+    a.add_argument("--tags", default="", help="comma-separated tags")
+
+    sub.add_parser("list", help="list all notes, newest first")
+
+    s = sub.add_parser("search", help="full-text search titles, bodies and tags")
+    s.add_argument("query")
+
+    t = sub.add_parser("tag", help="list notes with a tag")
+    t.add_argument("tag")
+
+    sub.add_parser("stats", help="note/tag/character counts")
+
+    e = sub.add_parser("export", help="export a static HTML site")
+    e.add_argument("--out", default="site/index.html")
+    e.add_argument("--title", default="Knowledge Base")
+
+    args = p.parse_args(argv)
+    kb = KnowledgeBase(Path(args.root))
+
+    if args.cmd == "init":
+        kb.init()
+        print(f"initialized {kb.notes_dir}")
+    elif args.cmd == "add":
+        body = args.body or (sys.stdin.read() if not sys.stdin.isatty() else "")
+        note = kb.add(args.title, body,
+                      [t.strip() for t in args.tags.split(",") if t.strip()])
+        print(f"added {note.path}")
+    elif args.cmd in ("list", "search", "tag"):
+        notes = (kb.all_notes() if args.cmd == "list"
+                 else kb.search(args.query) if args.cmd == "search"
+                 else kb.by_tag(args.tag))
+        for n in notes:
+            tags = f" [{', '.join(n.tags)}]" if n.tags else ""
+            print(f"{n.created}  {n.title}{tags}")
+        print(f"-- {len(notes)} note(s)")
+    elif args.cmd == "stats":
+        st = kb.stats()
+        print(f"notes: {st['notes']}\nchars: {st['chars']}")
+        for tag, count in sorted(st["tags"].items(), key=lambda x: -x[1]):
+            print(f"  #{tag}: {count}")
+    elif args.cmd == "export":
+        out = export_html(kb, Path(args.root) / args.out, args.title)
+        print(f"exported {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
