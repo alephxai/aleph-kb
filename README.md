@@ -10,7 +10,9 @@ static HTML site you can host anywhere.
 ## Quick start
 
 ```bash
-pip install aleph-kb        # or run from source: python -m aleph_kb
+git clone https://github.com/alephxai/aleph-kb.git
+cd aleph-kb
+pip install .               # or run from source: python -m aleph_kb
 
 aleph-kb init
 aleph-kb add "How agents remember" --tags ai,workflow \
@@ -19,6 +21,8 @@ aleph-kb add "Reading list" --tags life --body "- Dune\n- The Making of Prince o
 aleph-kb list
 aleph-kb search agents
 aleph-kb tag ai
+aleph-kb links "How agents remember"
+aleph-kb backlinks "Memory"
 aleph-kb stats
 aleph-kb export --title "Ale's Knowledge Base"   # -> site/index.html
 ```
@@ -54,7 +58,7 @@ That's it. The frontmatter is optional — a bare markdown file is a note too.
 
 ## Roadmap
 
-- [ ] Backlinks between notes (`[[wikilinks]]`)
+- [x] Backlinks between notes (`[[wikilinks]]`)
 - [ ] Tag pages + search box in the exported site
 - [ ] Daily note command (`aleph-kb today`)
 - [ ] Import from Notion / Obsidian vaults
