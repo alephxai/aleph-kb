@@ -33,6 +33,16 @@ class Note:
     def slug(self) -> str:
         return slugify(self.title)
 
+    @property
+    def links(self) -> list[str]:
+        """Titles referenced with [[wikilinks]] in the body, in order, deduped."""
+        seen: list[str] = []
+        for m in re.finditer(r"\[\[([^\]]+)\]\]", self.body):
+            title = m.group(1).strip()
+            if title and title not in seen:
+                seen.append(title)
+        return seen
+
 
 def slugify(title: str) -> str:
     s = title.strip().lower()
@@ -108,6 +118,11 @@ class KnowledgeBase:
 
     def by_tag(self, tag: str) -> list[Note]:
         return [n for n in self.all_notes() if tag in n.tags]
+
+    def backlinks(self, title: str) -> list[Note]:
+        """Notes whose body links to ``title`` via [[wikilinks]]."""
+        return [n for n in self.all_notes()
+                if title in n.links and n.title != title]
 
     def stats(self) -> dict:
         notes = self.all_notes()

@@ -5,7 +5,7 @@ import html
 import re
 from pathlib import Path
 
-from .core import KnowledgeBase, Note
+from .core import KnowledgeBase, Note, slugify
 
 
 def md_to_html(text: str) -> str:
@@ -44,6 +44,8 @@ def _inline(text: str) -> str:
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"`(.+?)`", r"<code>\1</code>", text)
     text = re.sub(r"\[(.+?)\]\((https?://[^)]+)\)", r'<a href="\2">\1</a>', text)
+    text = re.sub(r"\[\[([^\]]+)\]\]",
+                  lambda m: f'<a href="#{slugify(m.group(1))}">{m.group(1)}</a>', text)
     return text
 
 
@@ -68,7 +70,7 @@ def export_html(kb: KnowledgeBase, out: Path, title: str = "Knowledge Base") -> 
     for n in notes:
         tags = "".join(f'<span class="tag">{html.escape(t)}</span>' for t in n.tags)
         cards.append(
-            f"<article><h2>{html.escape(n.title)}</h2>"
+            f'<article id="{n.slug}"><h2>{html.escape(n.title)}</h2>'
             f"<time>{html.escape(n.created)}</time> {tags}"
             f"{md_to_html(n.body)}</article>"
         )

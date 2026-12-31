@@ -1,4 +1,4 @@
-"""Command line interface: aleph-kb init|add|list|search|tag|stats|export"""
+"""Command line interface: aleph-kb init|add|list|search|tag|links|backlinks|stats|export"""
 from __future__ import annotations
 
 import argparse
@@ -31,6 +31,12 @@ def main(argv: list[str] | None = None) -> int:
     t = sub.add_parser("tag", help="list notes with a tag")
     t.add_argument("tag")
 
+    lk = sub.add_parser("links", help="list [[wikilinks]] a note points to")
+    lk.add_argument("title")
+
+    bl = sub.add_parser("backlinks", help="list notes linking to a title")
+    bl.add_argument("title")
+
     sub.add_parser("stats", help="note/tag/character counts")
 
     e = sub.add_parser("export", help="export a static HTML site")
@@ -56,6 +62,16 @@ def main(argv: list[str] | None = None) -> int:
             tags = f" [{', '.join(n.tags)}]" if n.tags else ""
             print(f"{n.created}  {n.title}{tags}")
         print(f"-- {len(notes)} note(s)")
+    elif args.cmd == "links":
+        match = [n for n in kb.all_notes() if n.title == args.title]
+        for link in (match[0].links if match else []):
+            print(link)
+        print(f"-- {len(match[0].links) if match else 0} link(s)")
+    elif args.cmd == "backlinks":
+        notes = kb.backlinks(args.title)
+        for n in notes:
+            print(f"{n.created}  {n.title}")
+        print(f"-- {len(notes)} backlink(s)")
     elif args.cmd == "stats":
         st = kb.stats()
         print(f"notes: {st['notes']}\nchars: {st['chars']}")
