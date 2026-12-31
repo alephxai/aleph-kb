@@ -33,6 +33,19 @@ class TestCore(unittest.TestCase):
             self.assertIn("First note", page)
             self.assertIn("<strong>agents</strong>", page)
 
+    def test_wikilinks_and_backlinks(self):
+        with tempfile.TemporaryDirectory() as d:
+            kb = KnowledgeBase(Path(d))
+            kb.add("Agents", "see [[Memory]] and [[Memory]] again")
+            kb.add("Memory", "files, not magic")
+            agents = [n for n in kb.all_notes() if n.title == "Agents"][0]
+            self.assertEqual(agents.links, ["Memory"])
+            self.assertEqual([n.title for n in kb.backlinks("Memory")], ["Agents"])
+            out = export_html(kb, Path(d) / "site/index.html")
+            page = out.read_text(encoding="utf-8")
+            self.assertIn('<a href="#memory">Memory</a>', page)
+            self.assertIn('<article id="memory">', page)
+
     def test_md_subset(self):
         self.assertIn("<h1>Hi</h1>", md_to_html("# Hi"))
         self.assertIn("<li>a</li>", md_to_html("- a\n- b"))
