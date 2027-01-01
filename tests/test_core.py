@@ -44,7 +44,25 @@ class TestCore(unittest.TestCase):
             out = export_html(kb, Path(d) / "site/index.html")
             page = out.read_text(encoding="utf-8")
             self.assertIn('<a href="#memory">Memory</a>', page)
-            self.assertIn('<article id="memory">', page)
+            self.assertIn('<article id="memory" data-tags=""', page)
+
+    def test_export_search_box_and_tag_filter(self):
+        with tempfile.TemporaryDirectory() as d:
+            kb = KnowledgeBase(Path(d))
+            kb.add("Agents", "memory files", ["ai", "deep work"])
+            kb.add("Rice", "cooking", ["life"])
+            kb.add("More agents", "tools", ["ai"])
+            page = export_html(kb, Path(d) / "site/index.html").read_text(encoding="utf-8")
+            self.assertIn('<input id="search" type="search"', page)
+            # Tag cloud with counts; multi-word tags slugify so filtering works.
+            self.assertIn('data-tag="ai"', page)
+            self.assertIn("#ai (2)", page)
+            self.assertIn('data-tag="deep-work"', page)
+            self.assertIn('data-tags="ai deep-work"', page)
+            # Search index covers title, body and tags, lowercased.
+            self.assertIn('data-search="agents memory files ai deep work"', page)
+            self.assertIn("addEventListener('input',apply)", page)
+            self.assertIn('<p id="empty" hidden>No notes match.</p>', page)
 
     def test_md_subset(self):
         self.assertIn("<h1>Hi</h1>", md_to_html("# Hi"))
