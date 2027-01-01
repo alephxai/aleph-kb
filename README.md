@@ -53,13 +53,14 @@ That's it. The frontmatter is optional — a bare markdown file is a note too.
 - 🔎 **Full-text search** across titles, bodies and tags (Chinese-friendly)
 - 🏷️ **Tag listing** and stats
 - 🌐 **Static HTML export** — one self-contained file, dark-mode aware,
-  headings / lists / code blocks / bold / links
+  headings / lists / code blocks / bold / links, with a live **search box**
+  and clickable **tag filters** (no server, no dependencies)
 - 🪶 **Zero dependencies**, Python ≥ 3.10, ~300 lines you can read in one sitting
 
 ## Roadmap
 
 - [x] Backlinks between notes (`[[wikilinks]]`)
-- [ ] Tag pages + search box in the exported site
+- [x] Tag pages + search box in the exported site
 - [ ] Daily note command (`aleph-kb today`)
 - [ ] Import from Notion / Obsidian vaults
 - [ ] RSS feed export
