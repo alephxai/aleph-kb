@@ -119,6 +119,46 @@ class KnowledgeBase:
     def by_tag(self, tag: str) -> list[Note]:
         return [n for n in self.all_notes() if tag in n.tags]
 
+    def daily(self, day: _dt.date | str | None = None, body: str = "",
+              tags: list[str] | None = None) -> tuple[Note, bool]:
+        """Get or create the daily note for ``day`` (default: today).
+
+        The note lives at ``notes/YYYY-MM-DD.md``, titled by its date and
+        tagged ``daily``. Calling again for the same day returns the
+        existing note instead of creating a duplicate; a non-empty
+        ``body`` is appended to it and extra ``tags`` are merged in.
+        Returns ``(note, created)``.
+        """
+        if day is None:
+            day = _dt.date.today()
+        elif isinstance(day, str):
+            day = _dt.date.fromisoformat(day)  # raises ValueError if invalid
+        self.init()
+        path = self.notes_dir / f"{day.isoformat()}.md"
+        extra = [t for t in (tags or []) if t]
+        if path.exists():
+            note = parse_note(path.read_text(encoding="utf-8"), path)
+            changed = False
+            for tag in ["daily", *extra]:
+                if tag not in note.tags:
+                    note.tags.append(tag)
+                    changed = True
+            if body.strip():
+                note.body = note.body.rstrip() + "\n\n" + body.strip() + "\n"
+                changed = True
+            if changed:
+                path.write_text(render_note(note), encoding="utf-8")
+            return note, False
+        note = Note(
+            title=day.isoformat(),
+            body=body.strip() or "## Notes\n\n- \n\n## Done\n\n- ",
+            tags=list(dict.fromkeys(["daily", *extra])),
+            created=day.isoformat(),
+            path=path,
+        )
+        path.write_text(render_note(note), encoding="utf-8")
+        return note, True
+
     def backlinks(self, title: str) -> list[Note]:
         """Notes whose body links to ``title`` via [[wikilinks]]."""
         return [n for n in self.all_notes()

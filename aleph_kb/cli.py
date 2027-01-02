@@ -1,4 +1,4 @@
-"""Command line interface: aleph-kb init|add|list|search|tag|links|backlinks|stats|export"""
+"""Command line interface: aleph-kb init|add|today|list|search|tag|links|backlinks|stats|export"""
 from __future__ import annotations
 
 import argparse
@@ -22,6 +22,12 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("title")
     a.add_argument("--body", default="", help="note body (markdown)")
     a.add_argument("--tags", default="", help="comma-separated tags")
+
+    td = sub.add_parser("today", help="create (or open) today's daily note; "
+                                      "a body is appended if it already exists")
+    td.add_argument("--body", default="", help="text to put in / append to the note")
+    td.add_argument("--tags", default="", help="extra comma-separated tags")
+    td.add_argument("--date", default=None, help="YYYY-MM-DD (default: today)")
 
     sub.add_parser("list", help="list all notes, newest first")
 
@@ -54,6 +60,16 @@ def main(argv: list[str] | None = None) -> int:
         note = kb.add(args.title, body,
                       [t.strip() for t in args.tags.split(",") if t.strip()])
         print(f"added {note.path}")
+    elif args.cmd == "today":
+        body = args.body or (sys.stdin.read() if not sys.stdin.isatty() else "")
+        try:
+            note, created = kb.daily(
+                args.date, body,
+                [t.strip() for t in args.tags.split(",") if t.strip()])
+        except ValueError:
+            p.error(f"invalid --date {args.date!r}, expected YYYY-MM-DD")
+        verb = "created" if created else ("updated" if body.strip() else "exists")
+        print(f"{verb} {note.path}")
     elif args.cmd in ("list", "search", "tag"):
         notes = (kb.all_notes() if args.cmd == "list"
                  else kb.search(args.query) if args.cmd == "search"
