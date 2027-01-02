@@ -18,6 +18,7 @@ aleph-kb init
 aleph-kb add "How agents remember" --tags ai,workflow \
   --body "Memory is **files**, not magic."
 aleph-kb add "Reading list" --tags life --body "- Dune\n- The Making of Prince of Persia"
+aleph-kb today --body "Shipped the daily note command"
 aleph-kb list
 aleph-kb search agents
 aleph-kb tag ai
@@ -52,6 +53,8 @@ That's it. The frontmatter is optional — a bare markdown file is a note too.
 - 📝 **Plain markdown notes** with title / tags / created date
 - 🔎 **Full-text search** across titles, bodies and tags (Chinese-friendly)
 - 🏷️ **Tag listing** and stats
+- 📅 **Daily notes** — `aleph-kb today` creates today's note once (dated file, `daily` tag, starter template); running it again
+  with `--body` appends instead of duplicating
 - 🌐 **Static HTML export** — one self-contained file, dark-mode aware,
   headings / lists / code blocks / bold / links, with a live **search box**
   and clickable **tag filters** (no server, no dependencies)
@@ -61,7 +64,7 @@ That's it. The frontmatter is optional — a bare markdown file is a note too.
 
 - [x] Backlinks between notes (`[[wikilinks]]`)
 - [x] Tag pages + search box in the exported site
-- [ ] Daily note command (`aleph-kb today`)
+- [x] Daily note command (`aleph-kb today`)
 - [ ] Import from Notion / Obsidian vaults
 - [ ] RSS feed export
 
